@@ -4,7 +4,7 @@
 
 ## Stato del progetto
 
-**Fase attuale: MVP implementato e verificato a livello di build/test.** Esiste codice funzionante per tutte le funzionalità core dello spec (motore di diff semantico, Quick Compare, Workspace multi-ambiente con matrice, Rules Engine, Secret Mode, export report), con test automatici verdi. **Non è ancora stato fatto uno smoke test visivo dell'app desktop** (l'ambiente di sviluppo in cui è stato scritto il codice non ha un display grafico utilizzabile) — vedi sezione "Cosa NON è stato verificato".
+**Fase attuale: MVP implementato, verificato a livello di build/test e con smoke test visivo superato.** Esiste codice funzionante per tutte le funzionalità core dello spec (motore di diff semantico, Quick Compare, Workspace multi-ambiente con matrice, Rules Engine, Secret Mode, export report), con test automatici verdi e l'app che si avvia e renderizza correttamente su una sessione desktop reale — vedi "Cosa È stato verificato visivamente". Manca ancora un giro interattivo completo del golden path (creare workspace, confrontare cartelle vere, esportare un report).
 
 **Repository**: https://github.com/russus87/configlens (pubblico, branch `main`). Primo commit già pushato.
 
@@ -61,12 +61,17 @@ ConfigLens/
 - **Dark mode**: toggle in topbar, tema CSS-variable-based (Tailwind v4 `@theme`), palette scelta per somigliare a GitHub Desktop (blu come accento) con colori semantici dedicati per gli stati di diff (`--status-identical/modified/added/removed/critical`), definiti sia per light che per dark.
 - **Persistenza dati**: nessun database — workspace come JSON su filesystem locale via `tauri::path().app_data_dir()`. Coerente col principio "offline-first" dello spec.
 
-## Cosa NON è stato verificato
+## Cosa È stato verificato visivamente
 
-- **Nessuno smoke test visivo dell'app desktop.** L'ambiente in cui è stato scritto il codice non ha un display X11/Wayland realmente utilizzabile (verificato: `xdpyinfo` fallisce nonostante `$DISPLAY` sia settata). Sono stati verificati solo: `cargo test --workspace` (17 test core, 0 in src-tauri perché non ci sono ancora test lato comandi), `cargo check`/build completo del backend Tauri (0 warning), `tsc` + `vite build` del frontend (0 errori). **Prossimo passo per l'utente**: lanciare `npm run tauri dev` su una macchina con display grafico e verificare il golden path (creare un workspace, confrontare due cartelle YAML reali, esportare un report) prima di considerare l'MVP davvero completo.
+- **Smoke test visivo superato** (2026-07-28): `npm run tauri dev` lanciato sulla sessione desktop reale della macchina di sviluppo (compositor Wayland `niri`), non più sotto Xvfb headless. Build incrementale pulita, **0 errori/warning** in console. Screenshot confermato: topbar con logo/nav (Workspace, Quick Compare, Regole) e toggle dark mode, vista Workspace di default con empty state ("Nessun workspace ancora") e pulsante "Nuovo workspace" — tutto renderizzato correttamente e coerente con lo stile previsto.
+- Il primo tentativo di smoke test era stato fatto sotto Xvfb (nessun display reale disponibile in quel momento) e aveva prodotto solo schermate nere — non un bug del codice, ma limite del rendering software di WebKitGTK in quell'ambiente headless. Con un vero compositor il rendering funziona al primo colpo.
+- **Non ancora testato interattivamente** (click/creazione workspace/Quick Compare/matrice): in questa sessione non erano disponibili tool di input-simulation per Wayland (`wtype`/`ydotool`), quindi il golden path completo va ancora provato a mano dall'utente sull'istanza già aperta, oppure in una sessione futura dopo aver installato uno di quei tool.
+
+## Cosa NON è stato ancora verificato
+
+- Il golden path completo (creare un workspace, confrontare due cartelle YAML reali, esportare un report, usare la matrice multi-ambiente) — vedi sopra.
 - Icone dell'app: sono ancora i placeholder di default generati da `create-tauri-app` (`src-tauri/icons/`) — da sostituire con un logo reale prima di qualunque build di release.
 - Nessuna build di release/bundle (`.deb`/`.AppImage`/`.msi`/`.dmg`) è stata tentata: solo compilazione in modalità `dev`/`test`.
-- La UI Workspace/Matrice, pur funzionante a livello di codice/tipi, non è mai stata cliccata a schermo — possibili rifiniture di layout necessarie dopo il primo utilizzo reale.
 
 ## Decisioni prese durante l'implementazione (rispetto allo scoping iniziale)
 
