@@ -6,7 +6,7 @@
 
 **Fase attuale: MVP implementato e verificato a livello di build/test.** Esiste codice funzionante per tutte le funzionalità core dello spec (motore di diff semantico, Quick Compare, Workspace multi-ambiente con matrice, Rules Engine, Secret Mode, export report), con test automatici verdi. **Non è ancora stato fatto uno smoke test visivo dell'app desktop** (l'ambiente di sviluppo in cui è stato scritto il codice non ha un display grafico utilizzabile) — vedi sezione "Cosa NON è stato verificato".
 
-La cartella non è ancora un repository git. Nessun commit è stato creato.
+**Repository**: https://github.com/russus87/configlens (pubblico, branch `main`). Primo commit già pushato.
 
 ## Struttura del repository
 
@@ -75,7 +75,7 @@ ConfigLens/
 - **La matrice colora la cella in base alla severità più alta trovata** tra i diff di quella coppia (critical > warning > aligned), più un fallback a "warning" se ci sono file aggiunti/rimossi anche senza differenze di severità esplicita — scelta pragmatica per dare comunque segnale visivo di divergenza strutturale.
 - **Diff sugli array è posizionale** (indice per indice, path tipo `containers[0].image`), non per chiave logica. È una semplificazione nota: per liste dove l'ordine non ha significato semantico (es. container Kubernetes riordinati) potrebbe generare falsi positivi. Non risolto in questo MVP — da tenere presente se emergono casi reali di questo tipo.
 - **Tutti i campi JSON scambiati tra Rust e frontend usano `camelCase`** (via `#[serde(rename_all = "camelCase")]` sui modelli condivisi) per restare idiomatici lato TypeScript, mentre i campi interni al motore di diff (Rust-only, mai serializzati verso il frontend) restano `snake_case` normali.
-- **Nessun `git init` ancora eseguito**: seguendo le istruzioni "solo commit quando esplicitamente richiesto", non è stato inizializzato un repository né creato alcun commit. Da fare quando l'utente lo richiede esplicitamente.
+- **Repo pubblico su GitHub creato su richiesta esplicita dell'utente**: `git init`, primo commit e `gh repo create configlens --public --source=. --push` eseguiti solo dopo che l'utente ha chiesto esplicitamente di pubblicare il progetto (fino a quel momento, coerentemente con "solo commit quando esplicitamente richiesto", la cartella non era un repository). Repo: https://github.com/russus87/configlens. Prima del commit è stato ripulito uno scarto di build (`crates/configlens-core/target/`) finito per errore tra i file da trackare — non è mai stato committato.
 
 ## Prossimi passi suggeriti
 
